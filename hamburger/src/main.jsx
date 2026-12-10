@@ -8,13 +8,13 @@ import './game.css';
 const nodes = {
   bun: { label: 'Bun', jp: 'バンズ', emoji: '🍞', color: '#e9a449', x: 10, y: 50 },
   patty: { label: 'Patty', jp: 'パティ', emoji: '🥩', color: '#9b5a38', x: 30, y: 25 },
-  cheese: { label: 'Cheese', jp: 'チーズ', emoji: '🧀', color: '#f1b84b', x: 52, y: 15 },
-  lettuce: { label: 'Lettuce', jp: 'レタス', emoji: '🥬', color: '#75a263', x: 52, y: 40 },
-  tomato: { label: 'Tomato', jp: 'トマト', emoji: '🍅', color: '#e5533d', x: 52, y: 65 },
-  sauce: { label: 'Sauce', jp: 'ソース', emoji: '〰️', color: '#d94d32', x: 52, y: 88 },
-  egg: { label: 'Egg', jp: 'たまご', emoji: '🍳', color: '#f1c448', x: 30, y: 70 },
-  bacon: { label: 'Bacon', jp: 'ベーコン', emoji: '🥓', color: '#d96b48', x: 30, y: 92 },
-  finish: { label: 'Finish', jp: '完成', emoji: '⚑', color: '#efb73e', x: 84, y: 57 },
+  cheese: { label: 'Cheese', jp: 'チーズ', emoji: '🧀', color: '#f1b84b', x: 52, y: 12 },
+  lettuce: { label: 'Lettuce', jp: 'レタス', emoji: '🥬', color: '#75a263', x: 52, y: 36 },
+  tomato: { label: 'Tomato', jp: 'トマト', emoji: '🍅', color: '#e5533d', x: 52, y: 60 },
+  sauce: { label: 'Sauce', jp: 'ソース', emoji: '〰️', color: '#d94d32', x: 52, y: 84 },
+  egg: { label: 'Egg', jp: 'たまご', emoji: '🍳', color: '#f1c448', x: 30, y: 68 },
+  bacon: { label: 'Bacon', jp: 'ベーコン', emoji: '🥓', color: '#d96b48', x: 30, y: 88 },
+  finish: { label: 'Finish', jp: '完成', emoji: '⚑', color: '#efb73e', x: 84, y: 53 },
 };
 const ingredientAssets = { bun: 'bun-bottom', patty: 'patty', cheese: 'cheese', lettuce: 'lettuce', tomato: 'tomato', sauce: 'sauce', egg: 'egg', bacon: 'bacon' };
 // [AI] rise は、その素材の上に次の層を置くときの持ち上げ量。素材の厚みと透明余白を吸収する。
