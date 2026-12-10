@@ -1,0 +1,53 @@
+import React, { useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ArrowRight, ChefHat, CircleHelp, Dices, RotateCcw, Sparkles } from 'lucide-react';
+import './styles.css';
+
+const nodes = {
+  bun: { label: 'Bun', jp: 'バンズ', emoji: '🍞', color: '#e9a449', x: 10, y: 50 },
+  patty: { label: 'Patty', jp: 'パティ', emoji: '🥩', color: '#9b5a38', x: 30, y: 25 },
+  cheese: { label: 'Cheese', jp: 'チーズ', emoji: '🧀', color: '#f1b84b', x: 52, y: 15 },
+  lettuce: { label: 'Lettuce', jp: 'レタス', emoji: '🥬', color: '#75a263', x: 52, y: 40 },
+  tomato: { label: 'Tomato', jp: 'トマト', emoji: '🍅', color: '#e5533d', x: 52, y: 65 },
+  sauce: { label: 'Sauce', jp: 'ソース', emoji: '〰️', color: '#d94d32', x: 52, y: 88 },
+  egg: { label: 'Egg', jp: 'たまご', emoji: '🍳', color: '#f1c448', x: 30, y: 70 },
+  bacon: { label: 'Bacon', jp: 'ベーコン', emoji: '🥓', color: '#d96b48', x: 30, y: 92 },
+  finish: { label: 'Finish', jp: '完成', emoji: '⚑', color: '#efb73e', x: 84, y: 57 },
+};
+const edges = [
+  ['bun','patty','0.60','M 15 47 C 20 39, 23 29, 27 27'], ['bun','egg','0.15','M 15 53 C 21 60, 23 68, 27 70'],
+  ['bun','bacon','0.15','M 14 55 C 19 75, 23 87, 28 90'], ['bun','finish','0.10','M 14 57 C 28 108, 67 103, 82 62'],
+  ['patty','cheese','0.50','M 34 24 C 40 17, 45 15, 49 15'], ['patty','lettuce','0.20','M 34 27 C 41 30, 45 37, 49 39'],
+  ['patty','tomato','0.10','M 34 29 C 41 43, 45 58, 49 63'], ['patty','sauce','0.10','M 34 30 C 41 53, 44 78, 49 85'],
+  ['patty','bacon','0.05','M 34 31 C 38 56, 33 78, 30 88'], ['cheese','lettuce','0.40','M 52 20 L 52 35'],
+  ['cheese','finish','0.30','M 57 16 C 70 17, 79 34, 83 51'], ['lettuce','tomato','0.40','M 52 45 L 52 59'],
+  ['lettuce','finish','0.40','M 57 41 C 70 42, 77 49, 83 55'], ['tomato','sauce','0.50','M 52 70 L 52 81'],
+  ['tomato','finish','0.50','M 57 66 C 69 65, 78 61, 83 59'], ['sauce','finish','0.60','M 57 87 C 70 82, 77 69, 83 61'],
+  ['egg','bacon','0.40','M 30 76 L 30 86'], ['egg','finish','0.20','M 35 71 C 52 68, 71 62, 83 59'],
+  ['bacon','sauce','0.30','M 34 90 C 41 90, 44 89, 49 88'], ['bacon','finish','0.60','M 35 92 C 51 99, 72 79, 83 61'],
+];
+const startState = ['bun'];
+
+function choose(items) { const r = Math.random(); let sum = 0; for (const [key, p] of items) { sum += p; if (r <= sum) return key; } return items.at(-1)[0]; }
+function generatePath() {
+  const transitions = { bun: [['patty',.6],['egg',.15],['bacon',.15],['finish',.1]], patty: [['cheese',.5],['lettuce',.2],['tomato',.1],['sauce',.1],['bacon',.05]], cheese: [['lettuce',.4],['finish',.3]], lettuce: [['tomato',.4],['finish',.4]], tomato: [['sauce',.5],['finish',.5]], sauce: [['finish',.6]], egg: [['bacon',.4],['finish',.2]], bacon: [['sauce',.3],['finish',.6]] };
+  const path = [...startState]; let current = 'bun';
+  while (current !== 'finish' && path.length < 8) { current = choose(transitions[current] || [['finish', 1]]); path.push(current); }
+  if (path.at(-1) !== 'finish') path.push('finish'); return path;
+}
+
+function App() {
+  const [path, setPath] = useState(generatePath); const [selected, setSelected] = useState('patty'); const [runs, setRuns] = useState(1);
+  const active = useMemo(() => new Set(path), [path]);
+  const generate = () => { setPath(generatePath()); setRuns(v => v + 1); };
+  return <div className="app-shell">
+    <header className="topbar"><div className="brand"><span className="brand-mark">☰</span><span>BURGER <i>/</i> MARKOV</span></div><nav><a className="active" href="#map">Map</a><a href="#how">How it works</a><a href="#recipe">Recipe</a></nav><div className="run-count"><Sparkles size={15}/> {String(runs).padStart(2,'0')} runs</div></header>
+    <main className="layout">
+      <aside className="intro" id="how"><div className="scribble">a tasty little model</div><h1>バーガーを、<br/><em>確率で組み立てる。</em></h1><p>マルコフ過程では、いまいる状態から次の状態へ、確率にしたがって移動します。ここでは「具材」を状態として、バンズから完成までを歩きます。</p><div className="steps"><div><b>01</b><span>バンズからスタート</span></div><div><b>02</b><span>次の具材を確率で選ぶ</span></div><div><b>03</b><span>完成まで繰り返す</span></div></div><div className="model-note"><CircleHelp size={16}/><span><strong>P(next | current)</strong><br/>現在の具材から、次の具材へ。</span></div></aside>
+      <section className="map-panel" id="map"><div className="section-head"><div><div className="kicker">LIVE TRANSITION MODEL</div><h2>Ingredient state transitions</h2></div><div className="legend"><span className="dot selected-dot"/> 選択中 <span className="dot path-dot"/> 今回の経路</div></div><div className="map-canvas"><svg viewBox="0 0 100 110" preserveAspectRatio="none" className="edges" aria-label="具材の状態遷移図"><defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5" fill="none" stroke="currentColor" strokeWidth=".8"/></marker></defs>{edges.map(([from,to,p,d]) => <g key={from+to} className={active.has(from)&&active.has(to) ? 'edge active-edge' : 'edge'}><path d={d} markerEnd="url(#arrow)"/><text x={(nodes[from].x+nodes[to].x)/2} y={(nodes[from].y+nodes[to].y)/2-2}>{p}</text></g>)}</svg>{Object.entries(nodes).map(([key,n]) => <button key={key} className={`node ${selected===key?'selected':''} ${active.has(key)?'on-path':''}`} style={{left:`${n.x}%`,top:`${n.y}%`, '--node-color':n.color}} onClick={()=>setSelected(key)}><span className="node-emoji">{n.emoji}</span><span>{n.label}</span><small>{n.jp}</small></button>)}</div><div className="map-footer"><span><span className="tiny-swatch"/> edge weight = transition probability</span><span>click a state to inspect it</span></div></section>
+      <aside className="recipe-panel" id="recipe"><div className="section-head"><div><div className="kicker">GENERATED PATH</div><h2>Current recipe</h2></div><Dices size={20}/></div><div className="burger-stack">{[...path].reverse().map((key,i)=><div className={`food food-${key}`} key={key+i}><span>{nodes[key].emoji}</span><b>{nodes[key].label}</b></div>)}</div><div className="path-list"><div className="path-title">今回の遷移 <span>{path.length - 1} steps</span></div>{path.map((key,i)=><div className="path-row" key={key+i}><span className="path-number">{String(i+1).padStart(2,'0')}</span><span className="path-ingredient">{nodes[key].jp}</span>{i<path.length-1 && <ArrowRight size={14}/>}</div>)}</div><button className="generate" onClick={generate}><RotateCcw size={18}/> バーガーを生成する</button></aside>
+    </main>
+    <footer><ChefHat size={16}/> A playful introduction to stochastic processes <span>·</span> made for hungry minds</footer>
+  </div>;
+}
+createRoot(document.getElementById('root')).render(<App />);
